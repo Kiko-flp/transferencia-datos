@@ -52,3 +52,33 @@ transferencia-datos/
 ### Capturas de funcionamiento y verificación
 
 *(Añadir en `img/` las capturas reales tras ejecutar los scripts en las MVs).*
+
+### Esquema de infraestructura y servicios
+
+**Leyenda:** 🟣 Importante · 🔵 Aislamiento red interna (`asir.lan`) · 🟡 Nube externa
+
+```text
+Topología de transferencia de archivos (asir.lan)
+├── 🟣 cliente (NAT + red interna)
+│   ├── Tarea 1: rclone + systemd timer                -> 🟡 Sincronización cifrada (crypt) con Drive / Dropbox
+│   └── Tarea 2: lftp / FileZilla / curl               -> Cliente FTPES para pruebas
+├── 🔵 ftp.asir.lan (ProFTPD + nftables)               -> Puerto 21/TCP (control) y 50000-50100/TCP (pasivo)
+├── 🔵 ldap.asir.lan (OpenLDAP slapd :389/TCP)         -> Base dc=asir,dc=lan (ftpprofes / ftpalumnos)
+└── 🔵 ca.asir.lan (CA del RA3)                        -> Firma de certificado SAN para FTPES
+```
+
+### Uso rápido
+
+```bash
+# 1. Clonar el repositorio
+git clone https://github.com/Kiko-flp/transferencia-datos.git
+cd transferencia-datos
+
+# 2. Desplegar Tarea 1 (rclone) o Tarea 2 (ProFTPD + LDAP + FTPES)
+sudo ./scripts/setup-t1.sh
+sudo ./scripts/setup-t2.sh
+```
+
+### Licencia
+
+Este proyecto se distribuye bajo la licencia **GNU General Public License v3.0 (GPL-3.0)**. Consulta el archivo [LICENSE](LICENSE) para más detalles.
