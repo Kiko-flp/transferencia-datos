@@ -1,0 +1,44 @@
+name: CI - Validación del repositorio
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Verificar archivos base del repositorio
+        run: |
+          for f in README.md LICENSE .gitignore; do
+            test -f "$f" || { echo "Falta $f"; exit 1; }
+          done
+
+      - name: Comprobar sintaxis Bash (bash -n)
+        run: |
+          shopt -s nullglob
+          scripts_list=(scripts/*.sh)
+          if [ ${#scripts_list[@]} -gt 0 ]; then
+            for s in "${scripts_list[@]}"; do
+              echo "Comprobando $s..."
+              bash -n "$s"
+            done
+          else
+            echo "No hay scripts .sh en scripts/"
+          fi
+
+      - name: Verificar que no hay claves privadas ni tokens expuestos
+        run: |
+          if find . -maxdepth 3 \( -name "*.pem" -o -name "*.key" -o -name ".env" \) | grep -q .; then
+            echo "ERROR: Se encontró un archivo sensible (.pem, .key o .env) en el repositorio"
+            exit 1
+          fi
+          if grep -rnE '[0-9]{8,10}:AA[A-Za-z0-9_-]{30,}' . --exclude-dir=.git 2>/dev/null; then
+            echo "ERROR: Posible token de bot de Telegram expuesto"
+            exit 1
+          fi
