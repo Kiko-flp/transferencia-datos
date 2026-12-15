@@ -16,21 +16,18 @@ Antes de ejecutar los scripts de despliegue, las máquinas deben cumplir:
   - En `ldap`: `slapd`, `ldap-utils`.
   - En `ftp`: `proftpd-core`, `proftpd-mod-ldap`, `proftpd-mod-crypto`, `ldap-utils`, `nftables`, `openssl`.
 
-### Estructura del repositorio
+### Esquema de infraestructura y servicios
+
+**Leyenda:** 🟣 Importante · 🔵 Aislamiento red interna (`asir.lan`) · 🟡 Nube externa
 
 ```text
-transferencia-datos/
-├── README.md                          # Índice general y prerrequisitos
-├── T1-lopez.md                        # Memoria entregable Tarea 1 (rclone Drive + Dropbox)
-├── T2-lopez.md                        # Memoria entregable Tarea 2 (ProFTPD + LDAP + FTPES)
-├── config/                            # Ficheros de configuración comentados
-│   ├── ldap/                          # base.ldif (dc=asir,dc=lan, ftpprofes/ftpalumnos)
-│   ├── proftpd/conf.d/                # 10-base, 20-ldap, 30-permisos, 40-anonimo, 50-limites-cuotas, 60-tls
-│   ├── nftables/                      # ftp-server.nft, cliente-drop-in.nft
-│   └── systemd/                       # rclone-sync.service, rclone-sync.timer
-├── puntos/                            # Documentación detallada por apartados (01 a 08)
-├── img/                               # Capturas de terminal, navegador y Wireshark
-└── scripts/                           # setup-t1.sh, setup-t2.sh y scripts modulares T1/T2
+Topología de transferencia de archivos (asir.lan)
+├── 🟣 cliente (NAT + red interna)
+│   ├── Tarea 1: rclone + systemd timer                -> 🟡 Sincronización cifrada (crypt) con Drive / Dropbox
+│   └── Tarea 2: lftp / FileZilla / curl               -> Cliente FTPES para pruebas
+├── 🔵 ftp.asir.lan (ProFTPD + nftables)               -> Puerto 21/TCP (control) y 50000-50100/TCP (pasivo)
+├── 🔵 ldap.asir.lan (OpenLDAP slapd :389/TCP)         -> Base dc=asir,dc=lan (ftpprofes / ftpalumnos)
+└── 🔵 ca.asir.lan (CA del RA3)                        -> Firma de certificado SAN para FTPES
 ```
 
 ### Índice de contenido
@@ -52,20 +49,6 @@ transferencia-datos/
 ### Capturas de funcionamiento y verificación
 
 *(Añadir en `img/` las capturas reales tras ejecutar los scripts en las MVs).*
-
-### Esquema de infraestructura y servicios
-
-**Leyenda:** 🟣 Importante · 🔵 Aislamiento red interna (`asir.lan`) · 🟡 Nube externa
-
-```text
-Topología de transferencia de archivos (asir.lan)
-├── 🟣 cliente (NAT + red interna)
-│   ├── Tarea 1: rclone + systemd timer                -> 🟡 Sincronización cifrada (crypt) con Drive / Dropbox
-│   └── Tarea 2: lftp / FileZilla / curl               -> Cliente FTPES para pruebas
-├── 🔵 ftp.asir.lan (ProFTPD + nftables)               -> Puerto 21/TCP (control) y 50000-50100/TCP (pasivo)
-├── 🔵 ldap.asir.lan (OpenLDAP slapd :389/TCP)         -> Base dc=asir,dc=lan (ftpprofes / ftpalumnos)
-└── 🔵 ca.asir.lan (CA del RA3)                        -> Firma de certificado SAN para FTPES
-```
 
 ### Uso rápido
 
