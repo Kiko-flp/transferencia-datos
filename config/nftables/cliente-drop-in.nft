@@ -1,0 +1,29 @@
+#!/usr/sbin/nft -f
+# ==============================================================================
+# Cortafuegos nftables en CLIENTE para probar el fallo del modo ACTIVO (P7.3)
+# Descarta conexiones entrantes nuevas (como la conexión de datos que abre el
+# servidor FTP desde el puerto 20 hacia el puerto indicado en PORT/EPRT).
+# ==============================================================================
+
+flush ruleset
+
+table inet filter {
+    chain input {
+        type filter hook input priority 0; policy drop;
+
+        iif "lo" accept
+        ct state established,related accept
+        ct state invalid drop
+
+        # Se permite SSH para no perder gestión si se accede remotamente
+        tcp dport 22 accept
+    }
+
+    chain forward {
+        type filter hook forward priority 0; policy drop;
+    }
+
+    chain output {
+        type filter hook output priority 0; policy accept;
+    }
+}

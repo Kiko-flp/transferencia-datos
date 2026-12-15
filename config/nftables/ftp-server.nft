@@ -1,0 +1,38 @@
+#!/usr/sbin/nft -f
+# ==============================================================================
+# Cortafuegos nftables para el servidor FTP (ftp.asir.lan)
+# Permite: loopback, tráfico establecido, ICMP, SSH (22), FTP control (21)
+#          y rango de puertos pasivos (50000-50100/tcp).
+# ==============================================================================
+
+flush ruleset
+
+table inet filter {
+    chain input {
+        type filter hook input priority 0; policy drop;
+
+        # Loopback y conexiones ya establecidas/relacionadas
+        iif "lo" accept
+        ct state established,related accept
+        ct state invalid drop
+
+        # ICMP (diagnóstico ping)
+        ip protocol icmp accept
+        ip6 nexthdr icmpv6 accept
+
+        # SSH administración
+        tcp dport 22 accept
+
+        # FTP canal de control (21) y rango pasivo (50000-50100)
+        tcp dport 21 accept
+        tcp dport 50000-50100 accept
+    }
+
+    chain forward {
+        type filter hook forward priority 0; policy drop;
+    }
+
+    chain output {
+        type filter hook output priority 0; policy accept;
+    }
+}

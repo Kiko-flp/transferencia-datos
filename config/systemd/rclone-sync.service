@@ -1,0 +1,15 @@
+[Unit]
+Description=Copia diaria de rclone (gdrive:ASIR-RA4 -> dropbox:ASIR-RA4)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=2asird
+Environment=RCLONE_CONFIG_PASS=***
+ExecStart=/usr/bin/rclone copy gdrive:ASIR-RA4 dropbox:ASIR-RA4 --log-file=/var/log/rclone/rclone-copy.log --log-level INFO
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

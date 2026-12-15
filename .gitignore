@@ -1,0 +1,10 @@
+*.log
+*.key
+*.pem
+*.csr
+*.srl
+*.pcap
+*.pcapng
+rclone.conf
+__pycache__/
+.DS_Store

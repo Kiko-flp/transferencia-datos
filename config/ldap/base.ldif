@@ -1,0 +1,84 @@
+# ==============================================================================
+# Estructura base LDAP para ProFTPD (dc=asir,dc=lan)
+# OUs: usuarios, grupos
+# Grupos: ftpprofes (gidNumber 5001), ftpalumnos (gidNumber 5002)
+# Nota: sustituir {SSHA}*** por el hash generado con `slappasswd -h {SSHA}`
+#       (el script t2_01_setup_ldap.sh lo genera automáticamente).
+# ==============================================================================
+
+dn: ou=usuarios,dc=asir,dc=lan
+objectClass: organizationalUnit
+ou: usuarios
+
+dn: ou=grupos,dc=asir,dc=lan
+objectClass: organizationalUnit
+ou: grupos
+
+# --- Grupos POSIX ---
+dn: cn=ftpprofes,ou=grupos,dc=asir,dc=lan
+objectClass: posixGroup
+cn: ftpprofes
+gidNumber: 5001
+memberUid: profe1
+memberUid: profe2
+
+dn: cn=ftpalumnos,ou=grupos,dc=asir,dc=lan
+objectClass: posixGroup
+cn: ftpalumnos
+gidNumber: 5002
+memberUid: alumno1
+memberUid: alumno2
+
+# --- Usuarios: Profesores (gidNumber 5001) ---
+dn: uid=profe1,ou=usuarios,dc=asir,dc=lan
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+cn: Profesor Uno
+sn: Uno
+uid: profe1
+uidNumber: 10001
+gidNumber: 5001
+homeDirectory: /srv/ftp/usuarios/profe1
+loginShell: /usr/sbin/nologin
+userPassword: {SSHA}***
+
+dn: uid=profe2,ou=usuarios,dc=asir,dc=lan
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+cn: Profesor Dos
+sn: Dos
+uid: profe2
+uidNumber: 10002
+gidNumber: 5001
+homeDirectory: /srv/ftp/usuarios/profe2
+loginShell: /usr/sbin/nologin
+userPassword: {SSHA}***
+
+# --- Usuarios: Alumnos (gidNumber 5002) ---
+dn: uid=alumno1,ou=usuarios,dc=asir,dc=lan
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+cn: Alumno Uno
+sn: Uno
+uid: alumno1
+uidNumber: 10003
+gidNumber: 5002
+homeDirectory: /srv/ftp/usuarios/alumno1
+loginShell: /usr/sbin/nologin
+userPassword: {SSHA}***
+
+dn: uid=alumno2,ou=usuarios,dc=asir,dc=lan
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+cn: Alumno Dos
+sn: Dos
+uid: alumno2
+uidNumber: 10004
+gidNumber: 5002
+homeDirectory: /srv/ftp/usuarios/alumno2
+loginShell: /usr/sbin/nologin
+userPassword: {SSHA}***
