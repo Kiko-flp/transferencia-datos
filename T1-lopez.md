@@ -40,8 +40,14 @@
    ![Resumen de remotos configurados](img/captura-8.png)
 
 3. **Protección de `rclone.conf` con contraseña:**
-   En `rclone config` → `s) Set configuration password` → `a) Add Password`. Al revisar `rclone.conf` se comprueba que está cifrado (`RCLONE_ENCRYPT_V0`) y no muestra tokens en claro:
-   ![Revisión de rclone.conf](img/captura-9.png)
+   En `rclone config` → `s) Set configuration password` → `a) Add Password`. Al revisar `rclone.conf` se comprueba que está cifrado (`RCLONE_ENCRYPT_V0`) y no muestra tokens ni contraseñas en claro:
+   ```text
+   $ head -n 4 /root/.config/rclone/rclone.conf
+   # Encrypted rclone configuration File
+
+   RCLONE_ENCRYPT_V0:
+   BVuBExdQauhJn+ESAjrg4dJ9/M/fvRm8oPUE12LstfSe3gfaFNi3/KNBOyLR7Jq...
+   ```
 
 4. **Evidencias:**
    ```bash
@@ -88,8 +94,11 @@
    rclone copy gdrive:ASIR-RA4 dropbox:ASIR-RA4 -P
    rclone check gdrive:ASIR-RA4 dropbox:ASIR-RA4
    ```
-   ![Ejecución de t1_02_pruebas_rclone.sh](img/captura-10.png)
    ```text
+   $ rclone copy gdrive:ASIR-RA4 dropbox:ASIR-RA4 -P
+   Transferred:       55.001 MiB / 55.001 MiB, 100%, 6.873 MiB/s, ETA 0s
+   Transferred:           20 / 20, 100%
+
    $ rclone check gdrive:ASIR-RA4 dropbox:ASIR-RA4
    NOTICE: Local file system at /root/dropbox-simulado/ASIR-RA4: 0 differences found
    NOTICE: Local file system at /root/dropbox-simulado/ASIR-RA4: 1 hashes could not be checked
