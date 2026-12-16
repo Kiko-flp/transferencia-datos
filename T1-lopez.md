@@ -48,6 +48,7 @@
    RCLONE_ENCRYPT_V0:
    BVuBExdQauhJn+ESAjrg4dJ9/M/fvRm8oPUE12LstfSe3gfaFNi3/KNBOyLR7Jq...
    ```
+   ![Configuración rclone.conf cifrada con RCLONE_ENCRYPT_V0](img/captura-9.png)
 
 4. **Evidencias:**
    ```bash
@@ -104,6 +105,7 @@
    NOTICE: Local file system at /root/dropbox-simulado/ASIR-RA4: 1 hashes could not be checked
    NOTICE: Local file system at /root/dropbox-simulado/ASIR-RA4: 19 matching files
    ```
+   ![Copia, verificación y cifrado crypt con rclone](img/captura-10.png)
    *(El único fichero no comprobado por hash es `Pruebas.docx`, al ser un documento nativo de Google Docs exportado al vuelo).*
 3. **Borrado de 2 ficheros y modificación de 1 en Drive + `--dry-run -v`:**
    ```bash
