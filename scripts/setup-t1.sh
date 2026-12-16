@@ -19,20 +19,32 @@ if [[ $EUID -ne 0 ]]; then
 fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TARGET_USER="${SUDO_USER:-2asird}"
+TARGET_USER="${RCLONE_USER:-${SUDO_USER:-root}}"
 BACKUP_DIR="/root/backup-t1-$(date +%F_%H%M%S)"
+SIMULAR_FLAG=""
+if [[ "${1:-}" == "--simular-dropbox" ]]; then
+    SIMULAR_FLAG="--simular-dropbox"
+fi
 
 echo "=== [1/4] Creando copia de seguridad en $BACKUP_DIR ==="
 mkdir -p "$BACKUP_DIR"
 cp -a /etc/systemd/system/rclone-sync.* "$BACKUP_DIR/" 2>/dev/null || true
 
 echo "=== [2/4] Instalando rclone ==="
-su - "$TARGET_USER" -c "bash '${SCRIPT_DIR}/t1_01_instalar_rclone.sh'" || bash "${SCRIPT_DIR}/t1_01_instalar_rclone.sh"
+if [[ "$TARGET_USER" == "root" ]]; then
+    bash "${SCRIPT_DIR}/t1_01_instalar_rclone.sh" $SIMULAR_FLAG
+else
+    su - "$TARGET_USER" -c "bash '${SCRIPT_DIR}/t1_01_instalar_rclone.sh' $SIMULAR_FLAG"
+fi
 
 echo "=== [3/4] Ejecutando pruebas P2-P5 (si remotos configurados) ==="
-if su - "$TARGET_USER" -c "rclone listremotes 2>/dev/null" | grep -q '^gdrive:$' && \
-    su - "$TARGET_USER" -c "rclone listremotes 2>/dev/null" | grep -q '^dropbox:$'; then
-    su - "$TARGET_USER" -c "bash '${SCRIPT_DIR}/t1_02_pruebas_rclone.sh'"
+if rclone listremotes 2>/dev/null | grep -q '^gdrive:$' && \
+   ( [[ -n "$SIMULAR_FLAG" ]] || rclone listremotes 2>/dev/null | grep -q '^dropbox:$' ); then
+    if [[ "$TARGET_USER" == "root" ]]; then
+        bash "${SCRIPT_DIR}/t1_02_pruebas_rclone.sh" $SIMULAR_FLAG
+    else
+        su - "$TARGET_USER" -c "bash '${SCRIPT_DIR}/t1_02_pruebas_rclone.sh' $SIMULAR_FLAG"
+    fi
 else
     echo "[AVISO] Remotos 'gdrive:' y/o 'dropbox:' aún no configurados."
     echo "        Ejecuta 'rclone config' como '$TARGET_USER' y después:"

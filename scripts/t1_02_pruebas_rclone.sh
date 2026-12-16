@@ -7,7 +7,14 @@
 set -euo pipefail
 
 WORK_DIR="${WORK_DIR:-$HOME/ra4-rclone-pruebas}"
+DROPBOX_SIM_DIR="${DROPBOX_SIM_DIR:-/root/dropbox-simulado}"
 mkdir -p "$WORK_DIR"
+
+if [[ "${1:-}" == "--simular-dropbox" ]] || ! rclone listremotes 2>/dev/null | grep -q '^dropbox:$'; then
+    echo "=== [Prep] Configurando remoto simulado 'dropbox:' en $DROPBOX_SIM_DIR ==="
+    mkdir -p "$DROPBOX_SIM_DIR/cifrado"
+    rclone config create dropbox alias remote="$DROPBOX_SIM_DIR" >/dev/null
+fi
 
 echo "=== [P2.1] Generando lote de 20 ficheros variados + fichero >50 MB en local ==="
 mkdir -p "$WORK_DIR/lote"

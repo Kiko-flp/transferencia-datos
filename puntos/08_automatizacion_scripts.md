@@ -8,6 +8,8 @@ Todos los scripts de despliegue y verificación se encuentran en [`scripts/`](..
   ```bash
   chmod +x scripts/*.sh
   sudo ./scripts/setup-t1.sh
+  # Si quieres simular dropbox: localmente sin cuenta de Dropbox:
+  sudo ./scripts/setup-t1.sh --simular-dropbox
   ```
 - **Tarea 2 completa ([`scripts/setup-t2.sh`](../scripts/setup-t2.sh)):** ejecuta en una orden el backup, OpenLDAP, ProFTPD base, FTPES con CA del RA3, `nftables` y la verificación final:
   ```bash
@@ -50,3 +52,17 @@ Orden de ejecución en las máquinas correspondientes:
    ```bash
    sudo ./scripts/t2_04_verificar_todo.sh
    ```
+
+## 8.3 Limpieza y reversión (`limpiar-t1.sh` y `limpiar-t2.sh`)
+
+- **Limpiar Tarea 1 ([`scripts/limpiar-t1.sh`](../scripts/limpiar-t1.sh)):** detiene y elimina el temporizador `systemd`, `/var/log/rclone`, las carpetas de pruebas y `/root/dropbox-simulado` (con `--todo` borra también `rclone.conf` y el binario):
+  ```bash
+  sudo ./scripts/limpiar-t1.sh
+  sudo ./scripts/limpiar-t1.sh --todo
+  ```
+- **Limpiar Tarea 2 ([`scripts/limpiar-t2.sh`](../scripts/limpiar-t2.sh)):** detiene `proftpd`/`slapd`, elimina configuraciones, cuotas, `/srv/ftp`, certificados y limpia `nftables` (con `--purgar` desinstala también `proftpd-*` y `slapd`):
+  ```bash
+  sudo ./scripts/limpiar-t2.sh
+  sudo ./scripts/limpiar-t2.sh --solo ftp --purgar
+  sudo ./scripts/limpiar-t2.sh --solo ldap --purgar
+  ```

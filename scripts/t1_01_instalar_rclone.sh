@@ -7,6 +7,13 @@
 
 set -euo pipefail
 
+SIMULAR_DROPBOX=0
+DROPBOX_SIM_DIR="${DROPBOX_SIM_DIR:-/root/dropbox-simulado}"
+
+if [[ "${1:-}" == "--simular-dropbox" ]]; then
+    SIMULAR_DROPBOX=1
+fi
+
 echo "=== [1/4] Instalando rclone (paquete oficial) ==="
 if ! command -v rclone >/dev/null 2>&1; then
     sudo apt-get update -qq
@@ -31,14 +38,24 @@ Ejecuta ahora `rclone config` para crear:
      - Si trabajas sin entorno gráfico, en otro equipo con navegador ejecuta:
          rclone authorize "drive"
        y pega el token JSON resultante.
-  2. Remoto `dropbox`:
-     - n) New remote -> name: dropbox
-     - Storage: dropbox
-     - Si no tienes escritorio: `rclone authorize "dropbox"`
+  2. Remoto `dropbox` (real o simulado):
+     - Real: `n) New remote` -> `dropbox` -> Storage: `dropbox`
+     - Simulado (sin cuenta): ejecuta este script con `--simular-dropbox` o:
+         mkdir -p /root/dropbox-simulado/cifrado
+         rclone config create dropbox alias remote=/root/dropbox-simulado
   3. Proteger la configuración con contraseña:
      - En el menú principal de `rclone config`, pulsa:
        s) Set configuration password -> a) Add Password
 EOF
+
+if [[ "$SIMULAR_DROPBOX" -eq 1 ]]; then
+    echo ""
+    echo "=== [3b] Creando remoto simulado 'dropbox' (alias -> $DROPBOX_SIM_DIR) ==="
+    mkdir -p "$DROPBOX_SIM_DIR/cifrado"
+    rclone config delete dropbox >/dev/null 2>&1 || true
+    rclone config create dropbox alias remote="$DROPBOX_SIM_DIR"
+    echo "[OK] Remoto 'dropbox:' simulado listo en $DROPBOX_SIM_DIR"
+fi
 
 echo ""
 echo "=== [4/4] Verificación de cifrado de rclone.conf y remotos ==="
@@ -50,7 +67,7 @@ if [[ -f "$CONF_FILE" ]]; then
 fi
 
 echo ""
-echo "Cuando hayas terminado `rclone config`, ejecuta para obtener las evidencias P1:"
+echo "Cuando hayas terminado 'rclone config', ejecuta para obtener las evidencias P1:"
 echo "  rclone listremotes"
 echo "  rclone lsd gdrive:"
 echo "  rclone lsd dropbox:"

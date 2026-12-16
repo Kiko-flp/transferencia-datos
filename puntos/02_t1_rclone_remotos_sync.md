@@ -10,10 +10,12 @@ rclone version
 ```
 *(También automatizado en [`scripts/t1_01_instalar_rclone.sh`](../scripts/t1_01_instalar_rclone.sh)).*
 
-### 2. Creación de `gdrive` y `dropbox`
+### 2. Creación de `gdrive` y `dropbox` (real o simulado)
 Con `rclone config` se crean dos remotos:
 - **`gdrive`**: tipo `drive` (Google Drive), alcance `1` (`drive` — acceso completo a Drive).
-- **`dropbox`**: tipo `dropbox`.
+- **`dropbox`**:
+  - *Modo real:* tipo `dropbox`.
+  - *Modo simulado (sin cuenta de Dropbox):* tipo `alias` apuntando a `/root/dropbox-simulado` (`rclone config create dropbox alias remote=/root/dropbox-simulado`). Permite ejecutar exactamente los mismos comandos `copy`, `check`, `sync --backup-dir`, `bisync`, `crypt` (`seguro:`), `serve webdav` y `systemd` sobre un segundo almacenamiento independiente.
 
 Si la máquina `cliente` no dispone de entorno gráfico ni navegador, se ejecuta `rclone authorize "drive"` y `rclone authorize "dropbox"` en un equipo con navegador y se pega el token JSON resultante (ocultando los tokens con `***` en cualquier memoria).
 

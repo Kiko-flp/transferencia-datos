@@ -23,14 +23,18 @@
 
 2. **Creación de `gdrive` y `dropbox`:**
    - Remoto `gdrive` (tipo `drive`, alcance `drive`).
-   - Remoto `dropbox` (tipo `dropbox`).
-   - En entorno sin escritorio se utiliza `rclone authorize "drive"` / `rclone authorize "dropbox"` en un equipo con navegador y se pega el token (`***`).
+   - Remoto `dropbox` (simulado mediante tipo `alias` sobre `/root/dropbox-simulado` para realizar todas las pruebas de copia, sincronización, papelera, `bisync`, `crypt` y WebDAV sin cuenta externa).
+   - En entorno sin escritorio se utiliza `rclone authorize "drive"` (o túnel SSH `ssh -L 53682:127.0.0.1:53682`) para autenticar `gdrive` (`***`).
+
+   ![Configuración de gdrive (1)](img/captura-1.png)
+   ![Configuración de gdrive (2)](img/captura-2.png)
+   ![Configuración de seguro crypt (1)](img/captura-6.png)
+   ![Configuración de seguro crypt (2)](img/captura-7.png)
+   ![Resumen de remotos configurados](img/captura-8.png)
 
 3. **Protección de `rclone.conf` con contraseña:**
    En `rclone config` → `s) Set configuration password` → `a) Add Password`. Al revisar `rclone.conf` se comprueba que está cifrado (`RCLONE_ENCRYPT_V0`) y no muestra tokens en claro:
-   ```text
-   [PEGAR AQUÍ head -n 8 ~/.config/rclone/rclone.conf]
-   ```
+   ![Revisión de rclone.conf](img/captura-9.png)
 
 4. **Evidencias:**
    ```bash
@@ -48,15 +52,14 @@
 
 ## P2. Copiar, comparar y sincronizar (`g`)
 
-1. **Preparación de `gdrive:ASIR-RA4/`:** 20 ficheros variados (incluyendo un documento nativo de Google Docs y un binario de >50 MB generado con `dd`).
+1. **Preparación de `gdrive:ASIR-RA4/`:** 20 ficheros variados (incluyendo el documento nativo de Google Docs `Pruebas` y el binario `archivo_grande_55M.bin` de 55 MB generado con `dd`).
+   ![Carpeta ASIR-RA4 en Google Drive](img/captura-11.png)
 2. **Copia inicial y verificación:**
    ```bash
    rclone copy gdrive:ASIR-RA4 dropbox:ASIR-RA4 -P
    rclone check gdrive:ASIR-RA4 dropbox:ASIR-RA4
    ```
-   ```text
-   [PEGAR AQUÍ LA SALIDA REAL DE copy -P Y rclone check]
-   ```
+   ![Ejecución de t1_02_pruebas_rclone.sh](img/captura-10.png)
 3. **Borrado de 2 ficheros y modificación de 1 en Drive + `--dry-run -v`:**
    ```bash
    rclone sync gdrive:ASIR-RA4 dropbox:ASIR-RA4 --dry-run -v
@@ -133,9 +136,8 @@ rclone ls dropbox:cifrado
 ## P6. Automatizar (`i`)
 
 Temporizador `systemd` diario ([`config/systemd/rclone-sync.service`](config/systemd/rclone-sync.service) y [`config/systemd/rclone-sync.timer`](config/systemd/rclone-sync.timer)) con `--log-file=/var/log/rclone/rclone-copy.log`.
-```text
-[PEGAR AQUÍ systemctl status rclone-sync.timer Y cat /var/log/rclone/rclone-copy.log]
-```
+
+![Temporizador systemd y registro de ejecución rclone-copy.log](img/captura-12.png)
 
 ---
 

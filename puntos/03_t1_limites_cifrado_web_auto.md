@@ -36,7 +36,7 @@ rclone copy ~/ra4-rclone-pruebas/cifrado_src seguro: -P
 rclone ls seguro:
 rclone ls dropbox:cifrado
 ```
-- En la **web de Dropbox** y con `rclone ls dropbox:cifrado` solo se ven nombres aleatorios ilegibles y contenido cifrado.
+- En la **web de Dropbox** (o en `/root/dropbox-simulado/cifrado` en modo simulado) y con `rclone ls dropbox:cifrado` solo se ven nombres aleatorios ilegibles y contenido cifrado.
 - Con `rclone ls seguro:` se muestran los nombres y tamaños originales descifrados al vuelo.
 
 ---
