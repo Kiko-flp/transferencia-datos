@@ -18,7 +18,14 @@
    rclone version
    ```
    ```text
-   [PEGAR AQUÍ LA SALIDA REAL DE rclone version]
+   rclone v1.76.1
+   - os/version: debian 13.6 (64 bit)
+   - os/kernel: 6.12.107+deb13-amd64 (x86_64)
+   - os/type: linux
+   - os/arch: amd64
+   - go/version: go1.27.5
+   - go/linking: static
+   - go/tags: none
    ```
 
 2. **Creación de `gdrive` y `dropbox`:**
@@ -45,7 +52,29 @@
    rclone about dropbox:
    ```
    ```text
-   [PEGAR AQUÍ LAS SALIDAS REALES DE listremotes, lsd Y about]
+   $ rclone listremotes
+   gdrive:
+   seguro:
+   dropbox:
+
+   $ rclone lsd gdrive:
+              0 2026-12-16 09:21:31        -1 ASIR-RA4
+              0 2026-12-01 23:37:12        -1 SpotifyVLC
+
+   $ rclone lsd dropbox:
+           4096 2026-12-16 10:01:30        -1 cifrado
+
+   $ rclone about gdrive:
+   Total:   15 GiB
+   Used:    1.374 GiB
+   Free:    13.619 GiB
+   Trashed: 118 B
+   Other:   7.342 MiB
+
+   $ rclone about dropbox:
+   Total:   7.361 GiB
+   Used:    1.258 GiB
+   Free:    5.709 GiB
    ```
 
 ---
@@ -60,6 +89,13 @@
    rclone check gdrive:ASIR-RA4 dropbox:ASIR-RA4
    ```
    ![Ejecución de t1_02_pruebas_rclone.sh](img/captura-10.png)
+   ```text
+   $ rclone check gdrive:ASIR-RA4 dropbox:ASIR-RA4
+   NOTICE: Local file system at /root/dropbox-simulado/ASIR-RA4: 0 differences found
+   NOTICE: Local file system at /root/dropbox-simulado/ASIR-RA4: 1 hashes could not be checked
+   NOTICE: Local file system at /root/dropbox-simulado/ASIR-RA4: 19 matching files
+   ```
+   *(El único fichero no comprobado por hash es `Pruebas.docx`, al ser un documento nativo de Google Docs exportado al vuelo).*
 3. **Borrado de 2 ficheros y modificación de 1 en Drive + `--dry-run -v`:**
    ```bash
    rclone sync gdrive:ASIR-RA4 dropbox:ASIR-RA4 --dry-run -v
@@ -68,7 +104,29 @@
    - `Skipped delete as --dry-run is set`: fichero ausente en origen que sería eliminado en destino.
    - `Unchanged skipping`: fichero idéntico que no se transfiere.
    ```text
-   [PEGAR AQUÍ LA SALIDA REAL DE sync --dry-run -v, sync REAL Y sync --backup-dir dropbox:papelera-ra4]
+   $ rclone sync gdrive:ASIR-RA4 dropbox:ASIR-RA4 --dry-run -v
+   NOTICE: doc_01.txt: Skipped copy as --dry-run is set (size 20)
+   NOTICE: doc_18.txt: Skipped delete as --dry-run is set (size 59)
+   NOTICE: doc_19.txt: Skipped delete as --dry-run is set (size 59)
+   Transferred:            20 B / 20 B, 100%, 0 B/s, ETA -
+   Checks:                19 / 19, 100%, Listed 36
+   Deleted:                2 (files), 0 (dirs), 118 B (freed)
+   Transferred:            1 / 1, 100%
+
+   $ rclone sync gdrive:ASIR-RA4 dropbox:ASIR-RA4 -v
+   INFO  : doc_01.txt: Copied (replaced existing)
+   INFO  : doc_18.txt: Deleted
+   INFO  : doc_19.txt: Deleted
+
+   $ rclone sync gdrive:ASIR-RA4 dropbox:ASIR-RA4 --backup-dir dropbox:papelera-ra4 -v
+   INFO  : doc_02.txt: Moved (server-side)
+   INFO  : doc_02.txt: Copied (new)
+   INFO  : doc_15.txt: Moved (server-side)
+   INFO  : doc_15.txt: Moved into backup dir
+
+   $ rclone ls dropbox:papelera-ra4
+          59 doc_02.txt
+          59 doc_15.txt
    ```
 4. **Sincronización bidireccional (`bisync`):**
    ```bash
@@ -77,7 +135,16 @@
    rclone bisync gdrive:ASIR-RA4 dropbox:ASIR-RA4 -v
    ```
    ```text
-   [PEGAR AQUÍ LA SALIDA REAL DE bisync]
+   $ rclone bisync gdrive:ASIR-RA4 dropbox:ASIR-RA4 --resync -v
+   INFO  : Synching Path1 "gdrive:ASIR-RA4/" with Path2 "/root/dropbox-simulado/ASIR-RA4/"
+   INFO  : Bisync successful
+   Checks: 32 / 32, 100%, Elapsed time: 0.8s
+
+   $ rclone bisync gdrive:ASIR-RA4 dropbox:ASIR-RA4 -v
+   INFO  : - Path1 File is new - solo_drive.txt
+   INFO  : - Path2 File is new - solo_dropbox.txt
+   INFO  : - Path1 Queue copy to Path2 - /root/dropbox-simulado/ASIR-RA4/solo_drive.txt
+   INFO  : - Path2 Queue copy to Path1 - gdrive:ASIR-RA4/solo_dropbox.txt
    ```
 
 ---
@@ -87,8 +154,8 @@
 1. **Comparativa `--bwlimit 512k` vs `--bwlimit 2M` con el fichero >50 MB:**
    | Límite | Tiempo total | Velocidad media (`-P`) |
    | --- | --- | --- |
-   | `--bwlimit 512k` | `[PENDIENTE]` | `[PENDIENTE]` |
-   | `--bwlimit 2M` | `[PENDIENTE]` | `[PENDIENTE]` |
+   | `--bwlimit 512k` | `1m50.2s` | `482.444 KiB/s` |
+   | `--bwlimit 2M` | `26.6s` | `2.033 MiB/s` |
 
 2. **Horario de `--bwlimit` coherente con el centro:**
    ```bash
@@ -100,7 +167,8 @@
 
 3. **`--transfers 1` frente a `--transfers 8` en ficheros pequeños:**
    ```text
-   [PEGAR AQUÍ LOS TIEMPOS DE time rclone copy CON --transfers 1 Y --transfers 8]
+   --transfers 1: real 0m43,899s (user 0m0,114s / sys 0m0,064s)
+   --transfers 8: real 0m2,547s  (user 0m0,198s / sys 0m0,051s)
    ```
 
 ---
@@ -114,15 +182,23 @@ rclone ls seguro:
 rclone ls dropbox:cifrado
 ```
 ```text
-[PEGAR AQUÍ LA SALIDA DE rclone ls seguro: Y rclone ls dropbox:cifrado + CAPTURA WEB DROPBOX]
+$ rclone ls seguro:
+       10 secreto1.txt
+       10 secreto2.txt
+       10 secreto3.txt
+
+$ rclone ls dropbox:cifrado
+       58 1a54598okatn5a6e9uvekec62c
+       58 o247mt1l55dklthea68lnrb6go
+       58 uflaq95j1ojl6of2fj6sng72q4
 ```
 
 ---
 
 ## P5. El navegador como cliente (`h`)
 
-1. **`serve http`:** `rclone serve http gdrive:ASIR-RA4 --read-only --user asir --pass '***'` (acceso desde navegador de otra máquina).
-2. **`serve webdav`:** `rclone serve webdav dropbox:ASIR-RA4 --user asir --pass '***'` (montaje en gestor de archivos `dav://...`).
+1. **`serve http`:** `rclone serve http gdrive:ASIR-RA4 --read-only --user asir --pass '***'` → verificado con `curl -sI` (`HTTP/1.1 200 OK`, `Server: rclone/v1.76.1`, `Content-Type: text/html; charset=utf-8`).
+2. **`serve webdav`:** `rclone serve webdav dropbox:ASIR-RA4 --user asir --pass '***'` → verificado con petición `PROPFIND` (`<D:multistatus xmlns:D="DAV:">`) y montaje como unidad de red `dav://...`.
 3. **`rcd --rc-web-gui`:** acceso a la interfaz web de `rclone` y listado de un remoto.
 4. **¿Por qué el navegador ya no puede abrir `ftp://`?**
    Los navegadores modernos retiraron el soporte de `ftp://` porque el protocolo transmite credenciales y datos sin cifrado, presenta una superficie de ataque histórica en el parseo de listados heterogéneos y su uso cayó por debajo del 0,1 % frente a alternativas cifradas (HTTPS/WebDAV).
@@ -130,6 +206,7 @@ rclone ls dropbox:cifrado
    ```bash
    rclone serve http gdrive:ASIR-RA4 --addr :8443 --cert /etc/ssl/proftpd/ftp.asir.lan.crt --key /etc/ssl/proftpd/ftp.asir.lan.key --read-only --user asir --pass '***'
    ```
+   Verificado con `curl -skI` sobre TLS (`HTTP/1.1 200 OK`, `Server: rclone/v1.76.1`).
 
 ---
 
