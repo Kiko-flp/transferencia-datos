@@ -49,9 +49,9 @@ Topología de transferencia de archivos (asir.lan)
 ### Capturas de funcionamiento y verificación
 
 #### Tarea 1 (`rclone`: remotos, Drive y automatización `systemd`)
-![Remotos configurados en rclone](img/captura-8.png)
-![Carpeta ASIR-RA4 en Google Drive](img/captura-11.png)
-![Temporizador systemd y log de rclone](img/captura-12.png)
+![Remotos configurados en rclone](img/1/captura-8.png)
+![Carpeta ASIR-RA4 en Google Drive](img/1/captura-11.png)
+![Temporizador systemd y log de rclone](img/1/captura-12.png)
 
 *(Pendiente añadir las capturas de la Tarea 2 en `img/` tras ejecutar los scripts en `ldap` y `ftp`).*
 
