@@ -23,6 +23,8 @@ apt-get install -y -qq proftpd-core proftpd-mod-ldap proftpd-mod-crypto ldap-uti
 echo "=== [2/6] Creando estructura /srv/ftp (usuarios, comun, entregas, pub/incoming) ==="
 mkdir -p /srv/ftp/usuarios /srv/ftp/comun /srv/ftp/entregas /srv/ftp/pub/incoming
 mkdir -p /var/log/proftpd /var/run/proftpd
+echo "d /run/proftpd 0755 root root -" > /etc/tmpfiles.d/proftpd-ban.conf
+systemd-tmpfiles --create /etc/tmpfiles.d/proftpd-ban.conf
 
 # Permisos Unix coherentes con los GIDs de LDAP (5001 ftpprofes, 5002 ftpalumnos)
 chmod 755 /srv/ftp /srv/ftp/usuarios
@@ -70,6 +72,9 @@ cp "$REPO_DIR/config/proftpd/conf.d/40-anonimo.conf" /etc/proftpd/conf.d/
 cp "$REPO_DIR/config/proftpd/conf.d/50-limites-cuotas.conf" /etc/proftpd/conf.d/
 # Nota: 60-tls.conf se activa tras generar el certificado en t2_03_certificado_ftpes.sh
 #       para poder capturar primero una sesión FTP en plano con Wireshark (P6.3).
+
+# Desactivar QuotaEngine off por defecto en proftpd.conf para que prevalezca 50-limites-cuotas.conf
+sed -i 's/^QuotaEngine off/#QuotaEngine off/' /etc/proftpd/proftpd.conf
 
 echo "=== [6/6] Validando sintaxis y reiniciando ProFTPD ==="
 proftpd -t

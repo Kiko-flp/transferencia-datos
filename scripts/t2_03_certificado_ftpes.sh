@@ -70,6 +70,8 @@ proftpd -t
 systemctl restart proftpd
 
 echo "=== [4/4] Aplicando cortafuegos nftables (puerto 21 + 50000-50100) ==="
-nft -f "$REPO_DIR/config/nftables/ftp-server.nft"
+cp "$REPO_DIR/config/nftables/ftp-server.nft" /etc/nftables.conf
+systemctl enable --now nftables
+nft -f /etc/nftables.conf
 nft list ruleset | head -n 30
 echo "[OK] FTPES y nftables activos en ftp.asir.lan."

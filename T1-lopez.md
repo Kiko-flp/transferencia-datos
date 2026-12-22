@@ -247,3 +247,27 @@ Temporizador `systemd` diario ([`config/systemd/rclone-sync.service`](config/sys
 | **Token caducado** | Expiración del token OAuth en sesiones largas o sin *refresh token* válido. | Ejecutar `rclone config reconnect gdrive:` (o `rclone authorize`) y actualizar el token. |
 | **Límite de peticiones (`429` / *rate limit*)** | Demasiadas llamadas simultáneas a la API con `--transfers` alto en ficheros pequeños. | Reducir `--transfers` / `--checkers` y añadir `--tpslimit 5` o `--bwlimit`. |
 | **Duplicados de Google Drive** | Google Drive permite varios archivos con el mismo nombre en la misma carpeta; `rclone` advierte duplicados. | Ejecutar `rclone dedupe --dedupe-mode rename gdrive:ASIR-RA4` antes de sincronizar o hacer `bisync`. |
+
+---
+
+## Capturas de verificación (`img/1/`)
+
+1. **Configuración de `gdrive` (`P1.2`):**
+   ![Configuración gdrive 1](img/1/t1_01_config_gdrive_1.png)
+   ![Configuración gdrive 2](img/1/t1_02_config_gdrive_2.png)
+   ![Configuración gdrive 3](img/1/t1_03_config_gdrive_3.png)
+2. **Configuración de `dropbox` (`P1.2`):**
+   ![Configuración dropbox 1](img/1/t1_04_config_dropbox_1.png)
+   ![Configuración dropbox 2](img/1/t1_05_config_dropbox_2.png)
+3. **Configuración de remoto cifrado `seguro` (`crypt` sobre `dropbox:cifrado`, `P4`):**
+   ![Configuración crypt 1](img/1/t1_06_config_crypt_1.png)
+   ![Configuración crypt 2](img/1/t1_07_config_crypt_2.png)
+   ![Configuración crypt 3](img/1/t1_08_config_crypt_3.png)
+4. **`rclone.conf` cifrado (`RCLONE_ENCRYPT_V0`) y `rclone listremotes` (`P1.3–P1.4`):**
+   ![rclone.conf cifrado](img/1/t1_09_rclone_conf_cifrado.png)
+5. **Carpeta `ASIR-RA4` en Google Drive con 20 ficheros, binario >50 MB y Google Docs (`P2.1`):**
+   ![Google Drive ASIR-RA4](img/1/t1_11_gdrive_web_asir_ra4.png)
+6. **`rclone copy`, `rclone check`, `rclone ls seguro:` vs `dropbox:cifrado` (`P2.2`, `P4`):**
+   ![Copy, check y crypt](img/1/t1_10_copy_check_crypt.png)
+7. **Automatización con temporizador `systemd` y registro `--log-file` (`P6`):**
+   ![Systemd timer y log](img/1/t1_12_systemd_timer_log.png)
