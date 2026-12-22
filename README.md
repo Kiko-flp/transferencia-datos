@@ -49,23 +49,23 @@ Topología de transferencia de archivos (asir.lan)
 ### Capturas de funcionamiento y verificación
 
 #### Tarea 1 (`rclone`: remotos, Drive y automatización `systemd`)
-![Remotos configurados en rclone](img/1/captura-8.png)
-![Carpeta ASIR-RA4 en Google Drive](img/1/captura-11.png)
-![Temporizador systemd y log de rclone](img/1/captura-12.png)
+![Remotos configurados en rclone](img/1/t1_08_config_crypt_3.png)
+![Carpeta ASIR-RA4 en Google Drive](img/1/t1_11_gdrive_web_asir_ra4.png)
+![Temporizador systemd y log de rclone](img/1/t1_12_systemd_timer_log.png)
 
-*(Pendiente añadir las capturas de la Tarea 2 en `img/` tras ejecutar los scripts en `ldap` y `ftp`).*
+#### Tarea 2 (`ProFTPD + LDAP + FTPES`)
+![FileZilla FTPES](img/2/t2_01_filezilla_ftpes.png)
+![Wireshark FTP plano](img/2/t2_02_wireshark_ftp_plano.png)
+![Wireshark FTPES](img/2/t2_03_wireshark_ftpes.png)
+![Fallo modo activo con nftables](img/2/t2_04_nftables_modo_activo.png)
+![Cuota 100 MB](img/2/t2_05_cuota_100mb.png)
 
-### Uso rápido
+### Qué se ha realizado
 
-```bash
-# 1. Clonar el repositorio
-git clone https://github.com/Kiko-flp/transferencia-datos.git
-cd transferencia-datos
-
-# 2. Desplegar Tarea 1 (rclone) o Tarea 2 (ProFTPD + LDAP + FTPES)
-sudo ./scripts/setup-t1.sh
-sudo ./scripts/setup-t2.sh
-```
+- **Tarea 1 (`rclone`):** se han configurado los remotos `gdrive`, `dropbox` y el remoto cifrado `seguro` (`crypt`), protegiendo `rclone.conf` con contraseña, sincronizando archivos (`copy`/`check`/`sync`) y automatizando la copia diaria con un temporizador `systemd`.
+- **Tarea 2 (`OpenLDAP + ProFTPD`):** se ha desplegado un directorio LDAP (`dc=asir,dc=lan`) con los grupos `ftpprofes` y `ftpalumnos`, integrado con ProFTPD mediante `mod_ldap` y estructura de permisos diferenciada (`/usuarios`, `/comun`, `/entregas` y acceso anónimo en `/pub`/`/incoming`).
+- **Seguridad y límites:** se han aplicado cuotas duras de 100 MB (`mod_quotatab`), límites de velocidad (`TransferRate`), bloqueo automático ante intentos fallidos (`mod_ban`), cifrado obligatorio **FTPES** (TLSv1.2/1.3 con certificado SAN de la CA del RA3) y cortafuegos `nftables` para modo pasivo (`50000-50100`).
+- **Verificación:** se han probado y capturado los flujos en Wireshark (FTP plano vs FTPES), FileZilla, `lftp`, `curl`, sesión manual con `nc` y el bloqueo del modo activo con cortafuegos en cliente.
 
 ### Licencia
 

@@ -33,11 +33,11 @@
    - Remoto `dropbox` (simulado mediante tipo `alias` sobre `/root/dropbox-simulado` para realizar todas las pruebas de copia, sincronización, papelera, `bisync`, `crypt` y WebDAV sin cuenta externa).
    - En entorno sin escritorio se utiliza `rclone authorize "drive"` (o túnel SSH `ssh -L 53682:127.0.0.1:53682`) para autenticar `gdrive` (`***`).
 
-   ![Configuración de gdrive (1)](img/1/captura-1.png)
-   ![Configuración de gdrive (2)](img/1/captura-2.png)
-   ![Configuración de seguro crypt (1)](img/1/captura-6.png)
-   ![Configuración de seguro crypt (2)](img/1/captura-7.png)
-   ![Resumen de remotos configurados](img/1/captura-8.png)
+   ![Configuración de gdrive (1)](img/1/t1_01_config_gdrive_1.png)
+   ![Configuración de gdrive (2)](img/1/t1_02_config_gdrive_2.png)
+   ![Configuración de seguro crypt (1)](img/1/t1_06_config_crypt_1.png)
+   ![Configuración de seguro crypt (2)](img/1/t1_07_config_crypt_2.png)
+   ![Resumen de remotos configurados](img/1/t1_08_config_crypt_3.png)
 
 3. **Protección de `rclone.conf` con contraseña:**
    En `rclone config` → `s) Set configuration password` → `a) Add Password`. Al revisar `rclone.conf` se comprueba que está cifrado (`RCLONE_ENCRYPT_V0`) y no muestra tokens ni contraseñas en claro:
@@ -48,7 +48,7 @@
    RCLONE_ENCRYPT_V0:
    BVuBExdQauhJn+ESAjrg4dJ9/M/fvRm8oPUE12LstfSe3gfaFNi3/KNBOyLR7Jq...
    ```
-   ![Configuración rclone.conf cifrada con RCLONE_ENCRYPT_V0](img/1/captura-9.png)
+   ![Configuración rclone.conf cifrada con RCLONE_ENCRYPT_V0](img/1/t1_09_rclone_conf_cifrado.png)
 
 4. **Evidencias:**
    ```bash
@@ -89,7 +89,7 @@
 ## P2. Copiar, comparar y sincronizar (`g`)
 
 1. **Preparación de `gdrive:ASIR-RA4/`:** 20 ficheros variados (incluyendo el documento nativo de Google Docs `Pruebas` y el binario `archivo_grande_55M.bin` de 55 MB generado con `dd`).
-   ![Carpeta ASIR-RA4 en Google Drive](img/1/captura-11.png)
+   ![Carpeta ASIR-RA4 en Google Drive](img/1/t1_11_gdrive_web_asir_ra4.png)
 2. **Copia inicial y verificación:**
    ```bash
    rclone copy gdrive:ASIR-RA4 dropbox:ASIR-RA4 -P
@@ -105,7 +105,7 @@
    NOTICE: Local file system at /root/dropbox-simulado/ASIR-RA4: 1 hashes could not be checked
    NOTICE: Local file system at /root/dropbox-simulado/ASIR-RA4: 19 matching files
    ```
-   ![Copia, verificación y cifrado crypt con rclone](img/1/captura-10.png)
+   ![Copia, verificación y cifrado crypt con rclone](img/1/t1_10_copy_check_crypt.png)
    *(El único fichero no comprobado por hash es `Pruebas.docx`, al ser un documento nativo de Google Docs exportado al vuelo).*
 3. **Borrado de 2 ficheros y modificación de 1 en Drive + `--dry-run -v`:**
    ```bash
@@ -225,7 +225,7 @@ $ rclone ls dropbox:cifrado
 
 Temporizador `systemd` diario ([`config/systemd/rclone-sync.service`](config/systemd/rclone-sync.service) y [`config/systemd/rclone-sync.timer`](config/systemd/rclone-sync.timer)) con `--log-file=/var/log/rclone/rclone-copy.log`.
 
-![Temporizador systemd y registro de ejecución rclone-copy.log](img/1/captura-12.png)
+![Temporizador systemd y registro de ejecución rclone-copy.log](img/1/t1_12_systemd_timer_log.png)
 
 ---
 
